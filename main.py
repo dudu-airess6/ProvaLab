@@ -1,15 +1,17 @@
 """
-Programa Principal - Sistema de Inspeção de Segurança
-Gerencia o menu interativo e coordena as chamadas das funções do módulo funcoes.py dentro do pacote models.
+Programa Principal - Sistema de Inspeção de Segurança (POO)
+Gerencia o menu interativo chamando a classe gerenciadora SistemaInspecao.
 """
 
-from models.funcoes import criar_setor, excluir_setor, apresentar_resumo_relatorio, buscar_setor, listar_setores_cadastrados
+from models import SistemaInspecao
 
 
 def main():
+    sistema = SistemaInspecao()
+
     while True:
         print("\n=================================================")
-        print("SISTEMA DE INSPEÇÃO DE SEGURANÇA")
+        print("SISTEMA DE INSPEÇÃO DE SEGURANÇA (POO)")
         print("=================================================")
         print("1 - Criar setor")
         print("2 - Excluir setor")
@@ -22,15 +24,15 @@ def main():
         opcao = input("Escolha uma opção: ").strip()
 
         if opcao == "1":
-            criar_setor()
+            sistema.cadastrar_setor()
         elif opcao == "2":
-            excluir_setor()
+            sistema.excluir_setor()
         elif opcao == "3":
-            apresentar_resumo_relatorio()
+            sistema.exibir_relatorio_falhas()
         elif opcao == "4":
-            buscar_setor()
+            sistema.buscar_setor()
         elif opcao == "5":
-            listar_setores_cadastrados()
+            sistema.listar_setores()
         elif opcao == "0":
             print("\nSaindo do sistema... Até logo!")
             break
@@ -38,6 +40,5 @@ def main():
             print("\nOpção inválida! Tente novamente.")
 
 
-# Ponto de entrada do programa
 if __name__ == "__main__":
     main()

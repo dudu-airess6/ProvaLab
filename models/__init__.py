@@ -1,22 +1,15 @@
 """
-Pacote Models - Sistema de Inspeção de Segurança
-Contém os submódulos de funções e regras de negócio do sistema.
+Pacote Models - Sistema de Inspeção de Segurança (Orientado a Objetos)
 """
 
-# Importa as funções do módulo local 'funcoes.py'
-from .funcoes import (
-    criar_setor,
-    excluir_setor,
-    apresentar_resumo_relatorio,
-    buscar_setor,
-    listar_setores_cadastrados,
-)
+from .equipamento import Equipamento, Extintor, SensorFumaca
+from .setor import Setor
+from .sistema_inspecao import SistemaInspecao
 
-# Define os símbolos públicos do pacote
 __all__ = [
-    "criar_setor",
-    "excluir_setor",
-    "apresentar_resumo_relatorio",
-    "buscar_setor",
-    "listar_setores_cadastrados",
+    "Equipamento",
+    "Extintor",
+    "SensorFumaca",
+    "Setor",
+    "SistemaInspecao",
 ]
