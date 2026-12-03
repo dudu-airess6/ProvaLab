@@ -3,16 +3,19 @@ Módulo Equipamento - Contém as classes da hierarquia de equipamentos de segura
 Aplica Herança, Abstração e Polimorfismo (Aula POO).
 """
 
+from abc import ABC, abstractmethod
 
-class Equipamento:
-    """Classe base para equipamentos de segurança."""
+
+class Equipamento(ABC):
+    """Classe base abstrata para equipamentos de segurança."""
 
     def __init__(self, numero: int, testado: bool):
         self.numero = numero
         self.testado = testado
 
+    @abstractmethod
     def status_formatado(self) -> str:
-        raise NotImplementedError("Subclasses devem implementar status_formatado()")
+        """Retorna o estado do equipamento no formato usado pelo relatório."""
 
     def __str__(self) -> str:
         return f"#{self.numero:02d} | Status: {self.status_formatado()}"

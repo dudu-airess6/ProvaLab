@@ -18,6 +18,8 @@ def main():
         print("3 - Exibir relatório de falhas")
         print("4 - Buscar setor específico")
         print("5 - Listar setores cadastrados")
+        print("6 - Reinspecionar equipamento")
+        print("7 - Salvar relatório de falhas em TXT")
         print("0 - Sair")
         print("=================================================")
 
@@ -33,6 +35,10 @@ def main():
             sistema.buscar_setor()
         elif opcao == "5":
             sistema.listar_setores()
+        elif opcao == "6":
+            sistema.reinspecionar_equipamento()
+        elif opcao == "7":
+            sistema.salvar_relatorio_falhas()
         elif opcao == "0":
             print("\nSaindo do sistema... Até logo!")
             break

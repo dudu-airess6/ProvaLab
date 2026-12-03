@@ -2,6 +2,7 @@
 Módulo SistemaInspecao - Gerenciador central do sistema e regras de negócio.
 """
 
+from pathlib import Path
 from typing import List
 from .setor import Setor
 from .equipamento import Extintor, SensorFumaca
@@ -16,9 +17,20 @@ def ler_inteiro_valido(mensagem: str) -> int:
             valor = int(input(mensagem).strip())
             if valor >= 0:
                 return valor
-            print("❌ Entrada inválida! Digite um número inteiro maior ou igual a zero.")
+            print("Entrada inválida! Digite um número inteiro maior ou igual a zero.")
         except ValueError:
-            print("❌ Entrada inválida! Digite apenas números inteiros (ex: 0, 1, 2...).")
+            print("Entrada inválida! Digite apenas números inteiros (ex: 0, 1, 2...).")
+
+
+def ler_confirmacao(mensagem: str) -> bool:
+    """Lê uma resposta binária aceitando apenas s ou n."""
+    while True:
+        resposta = input(mensagem).strip().lower()
+        if resposta in ("s", "sim"):
+            return True
+        if resposta in ("n", "nao", "não"):
+            return False
+        print("Entrada inválida! Digite 's' para aprovado ou 'n' para reprovado.")
 
 
 class SistemaInspecao:
@@ -32,12 +44,12 @@ class SistemaInspecao:
         print("\n--- [1] CRIAR E INSPECCIONAR SETOR ---")
         nome_bruto = input("Insira o nome do setor: ").strip()
         if not nome_bruto:
-            print("❌ Nome de setor inválido!")
+            print("Nome de setor inválido!")
             return
 
         # Verifica se setor já existe
         if any(s.nome.lower() == nome_bruto.lower() for s in self.setores):
-            print(f"❌ O Setor '{nome_bruto}' já está cadastrado!")
+            print(f"O Setor '{nome_bruto}' já está cadastrado!")
             return
 
         extintores_qtd = ler_inteiro_valido(f"Quantidade de extintores no Setor {nome_bruto}: ")
@@ -45,7 +57,7 @@ class SistemaInspecao:
 
         # Regra de Negócio: Exige pelo menos 1 equipamento
         if extintores_qtd == 0 and sensores_qtd == 0:
-            print(f"\n❌ Erro: O 'Setor {nome_bruto}' deve possuir pelo menos 1 equipamento (extintor ou sensor).")
+            print(f"\nErro: O 'Setor {nome_bruto}' deve possuir pelo menos 1 equipamento (extintor ou sensor).")
             print("Cadastro do setor cancelado.")
             return
 
@@ -54,13 +66,11 @@ class SistemaInspecao:
         print(f"\n-> Iniciando inspeção do Setor {setor.nome}...")
 
         for j in range(1, extintores_qtd + 1):
-            resp = input(f"  O extintor {j} foi testado? (s/n): ").strip().lower()
-            status_ok = (resp == "s")
+            status_ok = ler_confirmacao(f"  O extintor {j} foi testado? (s/n): ")
             setor.adicionar_equipamento(Extintor(j, status_ok))
 
         for k in range(1, sensores_qtd + 1):
-            resp = input(f"  O sensor {k} foi testado? (s/n): ").strip().lower()
-            status_ok = (resp == "s")
+            status_ok = ler_confirmacao(f"  O sensor {k} foi testado? (s/n): ")
             setor.adicionar_equipamento(SensorFumaca(k, status_ok))
 
         self.setores.append(setor)
@@ -89,14 +99,20 @@ class SistemaInspecao:
 
     def exibir_relatorio_falhas(self):
         """Exibe o relatório de falhas contendo equipamentos reprovados/não verificados."""
-        print("\n" + "=" * 55)
+        print("\n" + self.gerar_relatorio_falhas())
+
+    def gerar_relatorio_falhas(self) -> str:
+        """Monta o relatório de falhas em texto para exibição ou gravação."""
         total_equip = sum(len(s.equipamentos) for s in self.setores)
-        print(f"RELATÓRIO DE FALHAS: {total_equip} EQUIPAMENTOS INSPECIONADOS NO TOTAL")
-        print("=" * 55)
+        linhas = [
+            "=" * 55,
+            f"RELATÓRIO DE FALHAS: {total_equip} EQUIPAMENTOS INSPECIONADOS NO TOTAL",
+            "=" * 55,
+        ]
 
         if not self.setores:
-            print("Nenhum setor cadastrado no sistema até o momento.")
-            return
+            linhas.append("Nenhum setor cadastrado no sistema até o momento.")
+            return "\n".join(linhas)
 
         falhas_encontradas = []
         for s in self.setores:
@@ -105,11 +121,25 @@ class SistemaInspecao:
                     falhas_encontradas.append((s.nome, eq))
 
         if falhas_encontradas:
-            print(f"\n--- DETECTADAS {len(falhas_encontradas)} FALHAS DE SEGURANÇA ---")
+            linhas.extend([
+                "",
+                f"--- DETECTADAS {len(falhas_encontradas)} FALHAS DE SEGURANÇA ---",
+            ])
             for i, (nome_setor, eq) in enumerate(falhas_encontradas, start=1):
-                print(f"{i}. Setor {nome_setor} | {eq}")
+                linhas.append(f"{i}. Setor {nome_setor} | {eq}")
         else:
-            print("\nTODOS OS EQUIPAMENTOS ESTÃO EM CONFORMIDADE (OK).")
+            linhas.extend(["", "TODOS OS EQUIPAMENTOS ESTÃO EM CONFORMIDADE (OK)."])
+        return "\n".join(linhas)
+
+    def salvar_relatorio_falhas(self):
+        """Salva o relatório no diretório principal do projeto."""
+        caminho = Path(__file__).resolve().parent.parent / "relatorio_falhas.txt"
+        try:
+            caminho.write_text(self.gerar_relatorio_falhas(), encoding="utf-8")
+        except OSError as erro:
+            print(f"Não foi possível salvar o relatório: {erro}")
+            return
+        print(f"Relatório salvo em: {caminho}")
 
     def buscar_setor(self):
         """Busca e exibe todos os equipamentos de um setor específico."""
@@ -120,7 +150,7 @@ class SistemaInspecao:
 
         termo = input("Insira o nome do setor para busca: ").strip().lower()
         if not termo:
-            print("❌ Nome inválido!")
+            print("Nome inválido!")
             return
 
         encontrados = [s for s in self.setores if termo in s.nome.lower()]
@@ -142,5 +172,50 @@ class SistemaInspecao:
 
         print(f"\nTotal de setores cadastrados: {len(self.setores)}")
         for i, s in enumerate(self.setores, start=1):
-            status_falha = "⚠️ Possui Falhas" if s.possui_falhas() else "✅ OK"
+            status_falha = "Possui Falhas" if s.possui_falhas() else "OK"
             print(f"{i}. Setor {s.nome} - {len(s.equipamentos)} equipamentos ({status_falha})")
+
+    def reinspecionar_equipamento(self):
+        """Atualiza o resultado da inspeção de um equipamento cadastrado."""
+        print("\n--- [6] REINSPECIONAR EQUIPAMENTO ---")
+        if not self.setores:
+            print("Nenhum setor cadastrado no sistema!")
+            return
+
+        nome_setor = input("Insira o nome exato do setor: ").strip().lower()
+        setor = next((s for s in self.setores if s.nome.lower() == nome_setor), None)
+        if setor is None:
+            print("Setor não encontrado.")
+            return
+        if not setor.equipamentos:
+            print(f"O setor '{setor.nome}' não possui equipamentos.")
+            return
+
+        while True:
+            tipo = input("Tipo de equipamento (1 - Extintor, 2 - Sensor de fumaça): ").strip()
+            if tipo == "1":
+                equipamentos = [eq for eq in setor.equipamentos if isinstance(eq, Extintor)]
+                nome_tipo = "extintor"
+                break
+            if tipo == "2":
+                equipamentos = [eq for eq in setor.equipamentos if isinstance(eq, SensorFumaca)]
+                nome_tipo = "sensor"
+                break
+            print("Opção inválida! Digite 1 para extintor ou 2 para sensor.")
+
+        if not equipamentos:
+            print(f"O setor '{setor.nome}' não possui {nome_tipo} cadastrado.")
+            return
+
+        for equipamento in equipamentos:
+            print(equipamento)
+
+        while True:
+            numero = ler_inteiro_valido(f"Número do {nome_tipo} para reinspecionar: ")
+            equipamento = next((eq for eq in equipamentos if eq.numero == numero), None)
+            if equipamento is not None:
+                break
+            print(f"Número de {nome_tipo} não encontrado no setor '{setor.nome}'.")
+
+        equipamento.testado = ler_confirmacao("O equipamento passou na inspeção? (s/n): ")
+        print(f"Resultado atualizado: {equipamento}")

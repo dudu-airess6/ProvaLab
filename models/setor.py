@@ -10,7 +10,10 @@ class Setor:
     """Classe que representa um setor inspecionado contendo equipamentos."""
 
     def __init__(self, nome: str):
-        self.nome = nome
+        nome_normalizado = nome.strip()
+        if not nome_normalizado:
+            raise ValueError("O nome do setor não pode ser vazio.")
+        self.nome = nome_normalizado
         self.equipamentos: List[Equipamento] = []
 
     def adicionar_equipamento(self, equipamento: Equipamento):
